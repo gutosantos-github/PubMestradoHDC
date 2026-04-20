@@ -61,8 +61,6 @@ date_str = datetime.now().strftime("%d%m%Y_%H%M%S")
 
 for dataset_name, dataset in datasets.items():
     dtype = torch.float32
-    # X = torch.tensor(dataset.features.values, dtype=torch.float32, device=device)
-    # y = torch.tensor(dataset.labels, device=device)
 
     X_np = dataset.features.values
     y_np = dataset.labels.values
@@ -84,8 +82,6 @@ for dataset_name, dataset in datasets.items():
 
             model = model_class(dataset.num_features, dimension, dataset.num_classes).to(device)
 
-            # X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=test_size, random_state=0)
-
             X_train, X_test, y_train, y_test = train_test_split(
                 X_np,
                 y_np,
@@ -94,10 +90,6 @@ for dataset_name, dataset in datasets.items():
                 stratify=y_np
             )
 
-            # X_train = torch.tensor(X_train, dtype=dtype, device=device)
-            # X_test  = torch.tensor(X_test, dtype=dtype, device=device)
-            # y_train = torch.tensor(y_train, device=device)
-            # y_test  = torch.tensor(y_test, device=device)
             X_train = torch.tensor(X_train, dtype=dtype)
             X_test  = torch.tensor(X_test, dtype=dtype)
             y_train = torch.tensor(y_train)
@@ -109,7 +101,7 @@ for dataset_name, dataset in datasets.items():
             # Training
             start_train = time()
             model.fit(train_loader)
-            # AGORA SIM: calcular thresholds
+
             model.TH = {}
             for c in torch.unique(y_train):
                 X_c = X_train[y_train == c]
@@ -121,7 +113,7 @@ for dataset_name, dataset in datasets.items():
             encoded_test = model.encoder.forward_bin(X_test)
             outputs = model.predict(encoded_test)
 
-            # Conversão
+            # Conversion
             preds = torch.tensor([0 if o == "NORMAL" else 1 for o in outputs])
 
 
@@ -149,8 +141,6 @@ for dataset_name, dataset in datasets.items():
             gpu_energy_kwh = run_data["gpu_energy"].sum()
 
 
-        # epochs = model.config["epochs"]
-        # Prepare result text
         results_text = f"""
 ======== {model_name} on {dataset_name} ========
 HDC Model name: {model_name}

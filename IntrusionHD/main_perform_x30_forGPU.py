@@ -26,7 +26,7 @@ device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 print("Using {} device".format(device))
 
 print("Torch version:", torch.__version__)
-# print("TorchMetrics version:", torchmetrics.__version__)
+
 
 datasets = {
     # "malicious": IntrusionDetection(),
@@ -50,8 +50,6 @@ date_str = datetime.now().strftime("%d%m%Y_%H%M%S")
 
 for dataset_name, dataset in datasets.items():
     dtype = torch.float32
-    #X = torch.tensor(dataset.features.values, dtype=dtype, device=device)
-    #y = torch.tensor(dataset.labels, device=device)
 
     X_np = dataset.features.values
     y_np = dataset.labels.values
@@ -72,13 +70,6 @@ for dataset_name, dataset in datasets.items():
 
             model = model_class(dataset.num_features, dimension, dataset.num_classes).to(device)
 
-            #X_train, X_test, y_train, y_test = train_test_split(
-            #    X, y,
-            #    test_size=test_size,
-            #    random_state=0,
-            #    stratify=y
-            #)
-
             X_train, X_test, y_train, y_test = train_test_split(
                 X_np,
                 y_np,
@@ -87,10 +78,6 @@ for dataset_name, dataset in datasets.items():
                 stratify=y_np
             )
 
-            # X_train = torch.tensor(X_train, dtype=dtype, device=device)
-            # X_test  = torch.tensor(X_test, dtype=dtype, device=device)
-            # y_train = torch.tensor(y_train, device=device)
-            # y_test  = torch.tensor(y_test, device=device)
             X_train = torch.tensor(X_train, dtype=dtype)
             X_test  = torch.tensor(X_test, dtype=dtype)
             y_train = torch.tensor(y_train)
@@ -132,10 +119,8 @@ for dataset_name, dataset in datasets.items():
             encoded_test = model.encoder.forward_bin(X_test)
             preds_str = model.predict(encoded_test)  # lista de strings
 
-            # mapear para 0/1 (ajuste se seu dataset usa outra convenção)
             preds = torch.tensor([0 if p == "NORMAL" else 1 for p in preds_str], device=y_test.device)
 
-            # garantir tipo e shape
             y_true = y_test.long()
             accuracy.update(preds, y_true)
             test_times.append(time() - start_test)

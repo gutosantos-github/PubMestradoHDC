@@ -3,16 +3,13 @@ import torch.nn as nn
 from torchhd import embeddings
 from torchhd.tensors.bsc import BSCTensor
 
-#Versão original utilizada com IntrusionHD_30SET_v1
-# class RandomProjectionEncoder(nn.Module):
 class SinusoidProjectionEncoder(nn.Module):
     r"""
     In the sinusoidal encoder, the weight projection matrix W is initialized with values from a Gaussian distribution
     with a mean of 0 and a standard deviation of 1, while the bias shift vector is sampled from a uniform distribution
     in the interval [0,2π].
     """
-    # in_features: Dimensionality of the input data
-    # out_features: Desired output dimensionality (projected space)
+
     def __init__(self, in_features, out_features, device=None):
         # The main method is called only in the initialization where random weight and bias are set
         super(SinusoidProjectionEncoder, self).__init__()
@@ -25,6 +22,7 @@ class SinusoidProjectionEncoder(nn.Module):
     def forward(self, x):
         r""" Convert the input tensor to the correct device and float32 type. Applies the sinusoidal projection and
         finally, returns continuous values (not binarized)"""
+
         x = x.to(self.device).to(torch.float32)
         return self.projection(x)
 
